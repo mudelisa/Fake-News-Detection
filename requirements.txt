@@ -1,0 +1,11 @@
+tensorflow==2.15.0
+numpy==1.26.4
+pandas==2.2.3
+scikit-learn==1.5.2
+nltk==3.9.1
+gensim==4.3.3
+scipy==1.12.0
+flask
+requests
+beautifulsoup4
+lxml

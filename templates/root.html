@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="tr">
+ 
+<head>
+    <title>Haber Doğrulama Sistemi</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@4.6.0/dist/css/bootstrap.min.css" integrity="sha384-B0vP5xmATw1+K9KRQjQERJvTumQW0nPEzvF6L/Z6nronJ3oUOFUFpCjEUQouq2+l" crossorigin="anonymous"> 
+    <script src="{{ url_for('static',filename='js/jquery.min.js') }}"></script>
+    <link rel= "stylesheet" type= "text/css" href= "{{ url_for('static',filename='styles/root.css') }}">
+    
+    <!-- Let it Snow! Provided by the WPress Doctor-->
+
+    
+<div id="snow"></div>
+<style>
+	#snow {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    pointer-events: none;
+    z-index: 1000;
+}
+</style>
+<script>
+	document.addEventListener('DOMContentLoaded', function(){
+    var script = document.createElement('script');
+    script.src = 'https://cdn.jsdelivr.net/particles.js/2.0.0/particles.min.js';
+    script.onload = function(){
+        particlesJS("snow", {
+            "particles": {
+                "number": {
+                    "value": 200,
+                    "density": {
+                        "enable": true,
+                        "value_area": 800
+                    }
+                },
+                "color": {
+                    "value": "#ffffff"
+                },
+                "opacity": {
+                    "value": 0.7,
+                    "random": false,
+                    "anim": {
+                        "enable": false
+                    }
+                },
+                "size": {
+                    "value": 5,
+                    "random": true,
+                    "anim": {
+                        "enable": false
+                    }
+                },
+                "line_linked": {
+                    "enable": false
+                },
+                "move": {
+                    "enable": true,
+                    "speed": 5,
+                    "direction": "bottom",
+                    "random": true,
+                    "straight": false,
+                    "out_mode": "out",
+                    "bounce": false,
+                    "attract": {
+                        "enable": true,
+                        "rotateX": 300,
+                        "rotateY": 1200
+                    }
+                }
+            },
+            "interactivity": {
+                "events": {
+                    "onhover": {
+                        "enable": false
+                    },
+                    "onclick": {
+                        "enable": false
+                    },
+                    "resize": false
+                }
+            },
+            "retina_detect": true
+        });
+    }
+    document.head.append(script);
+});
+</script>
+</head>
+ 
+<body>
+    <div class="container">
+        <div class="header">
+            <h3 class="text-muted">Yapay Zeka İle Haberin Doğruluğunu Teyit Edin.</hS3>
+        </div>
+        <div class="jumbotron">
+            <h1>BİTİRME</h1>
+            <p class="lead">
+                <span class="black-text"></span> Bitirme Projesi kapsamında gerçekleştirilen bu projede<br>
+                kısa süreli bellek yapay sinir ağları (LSTM Neural Networks) ile sahte ve doğru haberi birbirinden ayırt etmesi amaçlanan bir Proje geliştirilmiştir.<br>
+                Proje iki farklı fonksiyona sahiptir. <br>
+                Soldaki kutucuğa haber metini girilebilir veya sağdaki kutucuğa bir haberin linki(url) girilebilir. Haber metninin gerçek mi sahte mi olduğu
+                önceden eğitilmiş LSTM ağı ile tahmin edilir ve sonuç kullanıcıya gösterilir.
+            </p>
+        </div>
+ 
+        <div class="row marketing">
+
+            <div class="col-lg-6">
+                <h4>Teyit edilecek haber metnini girin </h4>
+                <textarea class="area" id="input_text"></textarea>
+            </div>
+            
+            <div class="col-lg-2">
+                <center><h3><b>veya</b> </h3> </center>
+            </div>
+
+            <div class="col-lg-4">
+                <h4>Teyit edilecek haber linkini girin</h4>
+                <input type="text" id="input_link">
+            </div>
+         
+        </div>
+
+
+        <div class="row btn">
+            <div class="col-sm">
+                <a class="btn btn-lg btn-success" href="#" onclick="analizEt()" role="button">Analiz Et</a>
+              </div>
+              <div id="sonuc"> </div>
+        </div>
+
+     
+        <footer class="footer">
+            <p>&copy; <b>İrem Nur KAYMAZ, BİTİRME PROJESİ </b></p>
+        </footer>
+        
+    </div>
+</body>
+ 
+</html>
+
+
+<script>
+
+    function analizEt()
+    {
+        event.preventDefault();
+
+        let _haberMetin = $('#input_text').val();
+        let _haberLink = $('#input_link').val();
+        let _tip = "";
+        let _veri = "";
+
+        if(_haberLink.trim() != "")
+        {
+            _tip = "link";
+            _veri = _haberLink;
+        }
+        else
+        {
+            _tip = "metin";
+            _veri = _haberMetin;
+        }
+
+        if (_haberLink.trim() == "" && _haberMetin.trim() == "")
+        {
+            $('#sonuc').html("<font color='red'>Lütfen bir haber linki veya metini girin.</font>");
+            return;
+        }
+            
+        $('#sonuc').html("<font color='orange'>Analiz ediliyor... Lütfen bekleyin</font>");
+        $.ajax( {
+                    url: '/analiz',
+                    type: 'POST',
+                    data: {
+                        tip: _tip,
+                        veri: _veri
+                    },
+                    success: function ( donen_veri ) {
+                            $('#sonuc').html(donen_veri)
+                    },
+                    error: function ( donen_veri ) {
+                            $('#sonuc').html(donen_veri)
+                    }
+            } );
+    }
+
+</script>
