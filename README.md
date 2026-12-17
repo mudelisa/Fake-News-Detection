@@ -1,63 +1,65 @@
-# Yapay Zeka ile Haber Doğruluğunun Teyit Edilmesi
+# Fake News Detection
 
-Türkçe bir haberin doğru mu sahte mi olduğunu LSTM sinir ağıyla tahmin eden web uygulaması. Bitirme Projesi 1 dersi kapsamında hazırladım.
+A web app that predicts whether a Turkish news article is real or fake, using an LSTM neural network. I built it as my graduation project.
 
-| Doğru haber | Sahte haber |
+The interface and the news articles are in Turkish.
+
+| Real news | Fake news |
 |---|---|
-| ![Doğru haber sonucu](docs/dogru-haber.png) | ![Sahte haber sonucu](docs/sahte-haber.png) |
+| ![Result for a real article](docs/dogru-haber.png) | ![Result for a fake article](docs/sahte-haber.png) |
 
-## Özellikler
+## Features
 
-- **Metinle kontrol:** Haber metni yapıştırılır, model sonucu gösterir.
-- **Linkle kontrol:** Haberin adresi girilir, metin sayfadan otomatik alınır.
+- **Check by text:** Paste a news article and see the prediction.
+- **Check by link:** Enter the address of an article and the app extracts the text from the page.
 
-En iyi sonuç için haberin tam metnini girin. Sonuç bir modelin tahminidir, kesin doğrulama yerine geçmez.
+For best results, enter the full text of the article. The result is a model prediction, not a definitive fact check.
 
-## Nasıl çalışıyor?
+## How it works
 
-1. Metin küçük harfe çevrilir, noktalama işaretleri, sayılar, linkler ve gereksiz kelimeler temizlenir.
-2. Kelimeler Word2Vec ile 200 boyutlu vektörlere dönüştürülür.
-3. LSTM ağı metni okuyup 0 ile 1 arasında bir puan verir. 0,5'in üstü doğru, altı sahte kabul edilir.
+1. The text is converted to lowercase, then punctuation, numbers, links and stop words are removed.
+2. Word2Vec turns the words into 200-dimensional vectors.
+3. The LSTM network reads the text and returns a score between 0 and 1. Scores above 0.5 are classified as real, the rest as fake.
 
-## Sonuçlar
+## Results
 
-Tekrar eden haberler çıkarıldıktan sonra 2.129 haber kaldı, %20'si (426 haber) test için ayrıldı.
+After removing duplicates, 2,129 articles remained. 20% of them (426 articles) were kept for testing.
 
-| Doğruluk | Precision (doğru haber) | Recall (doğru haber) | F1 (doğru haber) |
+| Accuracy | Precision (real news) | Recall (real news) | F1 (real news) |
 |---|---|---|---|
-| %93 | %94 | %93 | %94 |
+| 93% | 94% | 93% | 94% |
 
-## Dosyalar
+## Files
 
-| Dosya | Ne yapar? |
+| File | Purpose |
 |---|---|
-| `server.py` | Flask sunucusu, linkten metin alma |
-| `ai/trainer.py` | Veri temizliği, model eğitimi ve değerlendirme |
-| `ai/prediction.py` | Eğitilmiş modelle tahmin |
-| `templates/`, `static/` | Web arayüzü |
+| `server.py` | Flask server, text extraction from links |
+| `ai/trainer.py` | Data cleaning, model training and evaluation |
+| `ai/prediction.py` | Predictions with the trained model |
+| `templates/`, `static/` | Web interface |
 
-## Kullanılan teknolojiler
+## Technologies
 
 Python, TensorFlow/Keras, Gensim, NLTK, scikit-learn, Pandas, Flask, BeautifulSoup, HTML, CSS, JavaScript
 
-## Çalıştırma
+## Running the app
 
-Python 3.11 ile çalıştırın. Eğitilmiş model ve veri seti depoda yer almaz, ikisi de `ai/` klasörüne eklenmelidir.
+Use Python 3.11. The trained model and the dataset are not included in this repository; both belong in the `ai/` folder.
 
-1. Kütüphaneleri kurun:
+1. Install the libraries:
 
    ```bash
    pip install -r requirements.txt
    ```
 
-2. `Body` (haber metni) ve `Label` (1 doğru, 0 sahte) sütunları olan veri setini `ai/dataset.csv` adıyla kaydedin.
-3. Modeli eğitin:
+2. Save a dataset with the columns `Body` (article text) and `Label` (1 real, 0 fake) as `ai/dataset.csv`.
+3. Train the model:
 
    ```bash
    python ai/trainer.py
    ```
 
-4. Sunucuyu başlatıp http://127.0.0.1:5000 adresini açın:
+4. Start the server and open http://127.0.0.1:5000:
 
    ```bash
    python server.py
